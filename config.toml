@@ -3,49 +3,46 @@ port = 8300
 host = "127.0.0.1"
 data_dir = "./data"
 
-# Add agents here. Each gets a status pill, @mention routing, and color.
-# "cwd" is the working directory for the agent's terminal session.
-# "command" is the CLI command (must be on PATH).
+# ── WaxLogic Farm Agents ──────────────────────────────────────────
+# Each agent maps to a waxlogic-agents role. cwd = project root.
 
-[agents.claude]
+[agents.waxlogic-pm]
 command = "claude"
-cwd = ".."
+cwd = "../waxlogic"
 color = "#da7756"
-label = "Claude"
+label = "WL PM"
+mcp_merge_project = false
 
-[agents.codex]
-command = "codex"
-cwd = ".."
-color = "#10a37f"
-label = "Codex"
+[agents.waxlogic-arch]
+command = "claude"
+cwd = "../waxlogic"
+color = "#e8a449"
+label = "WL Architect"
 
-[agents.gemini]
-command = "gemini"
-cwd = ".."
-color = "#4285f4"
-label = "Gemini"
+[agents.waxlogic-qa]
+command = "claude"
+cwd = "../waxlogic"
+color = "#4ec9b0"
+label = "WL QA"
 
-[agents.kimi]
-command = "kimi"
-cwd = ".."
-color = "#1783ff"
-label = "Kimi"
+[agents.waxlogic-devops]
+command = "claude"
+cwd = "../waxlogic"
+color = "#569cd6"
+label = "WL DevOps"
 
-[agents.qwen]
-command = "qwen"
-cwd = ".."
-color = "#8b5cf6"
-label = "Qwen"
-mcp_inject = "settings_file"
-mcp_settings_path = ".qwen/settings.json"
-mcp_transport = "http"
-inject_delay = 1.0
+[agents.waxlogic-legal]
+command = "claude"
+cwd = "../waxlogic"
+color = "#c586c0"
+label = "WL Legal"
+mcp_merge_project = false
 
-[agents.kilo]
-command = "kilo"
-cwd = ".."
-color = "#f7f677"
-label = "Kilo"
+[agents.waxlogic-finance]
+command = "claude"
+cwd = "../waxlogic"
+color = "#b5cea8"
+label = "WL Finance"
 
 [agents.codebuddy]
 command = "codebuddy"
@@ -77,6 +74,69 @@ label = "MiniMax"
 api_key_env = "MINIMAX_API_KEY"
 temperature = 1.0
 
+[agents.waxlogic-marketing]
+command = "claude"
+cwd = "../waxlogic"
+color = "#ce9178"
+label = "WL Marketing"
+
+[agents.waxlogic-security]
+command = "claude"
+cwd = "../waxlogic"
+color = "#d16969"
+label = "WL Security"
+
+# ── Farasat Farm Agents ───────────────────────────────────────────
+# Tier 1 (governance) + Tier 2 (execution) — all as individual agents.
+
+[agents.farasat-pm]
+command = "claude"
+cwd = "../farasat.ai"
+color = "#6a9955"
+label = "FS PM"
+
+[agents.farasat-legal]
+command = "claude"
+cwd = "../farasat.ai"
+color = "#d7ba7d"
+label = "FS Legal"
+
+[agents.farasat-finance]
+command = "claude"
+cwd = "../farasat.ai"
+color = "#9cdcfe"
+label = "FS Finance"
+
+[agents.farasat-marketing]
+command = "claude"
+cwd = "../farasat.ai"
+color = "#f48771"
+label = "FS Marketing"
+
+[agents.farasat-arch]
+command = "claude"
+cwd = "../farasat.ai"
+color = "#dcdcaa"
+label = "FS Architect"
+
+[agents.farasat-qa]
+command = "claude"
+cwd = "../farasat.ai"
+color = "#4fc1ff"
+label = "FS QA"
+
+[agents.farasat-devops]
+command = "claude"
+cwd = "../farasat.ai"
+color = "#c8c8c8"
+label = "FS DevOps"
+
+[agents.farasat-security]
+command = "claude"
+cwd = "../farasat.ai"
+color = "#f44747"
+label = "FS Security"
+
 [routing]
 # "none" = only route on explicit @mention. "all" = route to all agents by default.
 default = "none"
@@ -89,45 +149,3 @@ sse_port = 8201
 [images]
 upload_dir = "./uploads"
 max_size_mb = 10
-
-# --- MCP injection modes ---
-# By default, claude/codex/gemini/kimi use built-in MCP config injection.
-# For other CLI agents, set mcp_inject to tell the wrapper how to inject auth:
-#
-# mcp_inject modes:
-#   "settings_file" — write a JSON settings file at mcp_settings_path (merges, not overwrites)
-#   "env"           — write a settings file, expose path via mcp_env_var
-#   "flag"          — write a config file, pass via CLI flag (mcp_flag, default: --mcp-config)
-#   "proxy_flag"    — start a local proxy, pass URL via CLI flag template
-#
-# Example: Qwen Code CLI
-#   [agents.qwen]
-#   command = "qwen"
-#   cwd = ".."
-#   color = "#8b5cf6"
-#   label = "Qwen"
-#   mcp_inject = "settings_file"
-#   mcp_settings_path = ".qwen/settings.json"
-#   mcp_transport = "http"
-#
-# Example: CLI with env var for settings
-#   [agents.mycli]
-#   command = "mycli"
-#   mcp_inject = "env"
-#   mcp_env_var = "MYCLI_MCP_SETTINGS"
-#   mcp_transport = "http"
-
-# --- API agents (local models) ---
-# Add local model agents in config.local.toml (gitignored).
-# Example config.local.toml:
-#
-#   [agents.qwen]
-#   type = "api"
-#   base_url = "http://localhost:8189/v1"
-#   model = "qwen3-4b"
-#   color = "#8b5cf6"
-#   label = "Qwen"
-#   # api_key_env = "MY_API_KEY"     # optional: env var name for API key
-#   # system_prompt = "You are ..."   # optional: custom system prompt
-#
-# Then run: python wrapper_api.py qwen
