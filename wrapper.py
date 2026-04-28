@@ -276,7 +276,7 @@ def _apply_mcp_inject(
             config_dir / f"{instance_name}-mcp.json",
             server_url, token=token, project_servers=project_servers,
         )
-        launch_args = [flag, str(settings_path)]
+        launch_args = [flag, str(settings_path.resolve())]
 
     elif mode == "env_content":
         # Build JSON config content and set it as an env var directly (no file written).
@@ -353,8 +353,11 @@ def _build_provider_launch(
     Mac/Linux these are prefixed onto the tmux command via ``env VAR=val``
     because subprocess.run(env=...) only affects the tmux client binary.
     On Windows they are simply merged into the Popen env dict.
+
+    NOTE: `agent` here is the command name (e.g. "claude"), not the config key.
     """
     inject_cfg = _resolve_mcp_inject(agent, agent_cfg)
+    print(f"  [DEBUG _build] agent={agent!r}, inject_cfg={inject_cfg}")
     mcp_args, inject_env, settings_path = _apply_mcp_inject(
         inject_cfg, instance_name, data_dir, proxy_url,
         token=token, mcp_cfg=mcp_cfg, project_dir=project_dir,
@@ -611,7 +614,9 @@ def main():
     # Resolve MCP injection mode to determine if a proxy is needed.
     # Direct-connect modes (settings_file, env, flag) don't need a proxy.
     # proxy_flag mode needs a proxy. No mcp_inject = proxy fallback.
-    inject_cfg = _resolve_mcp_inject(agent, agent_cfg)
+    # Use original command name (e.g. "claude") not resolved path or agent key for builtin lookup.
+    _provider_name = agent_cfg.get("command", agent)
+    inject_cfg = _resolve_mcp_inject(_provider_name, agent_cfg)
     inject_mode = inject_cfg.get("mcp_inject", "")
     if inject_mode and inject_mode not in _VALID_INJECT_MODES:
         print(f"  Error: unknown mcp_inject mode '{inject_mode}' for agent '{agent}'.")
@@ -718,8 +723,11 @@ def main():
     if agent == "gemini" or inject_cfg.get("mcp_inject") == "env":
         _ensure_gemini_folder_trusted(project_dir)
 
+    # Use the original command name (e.g. "claude") for builtin MCP inject lookup,
+    # not the resolved path (e.g. "/home/riz/.local/bin/claude").
+    provider_name = agent_cfg.get("command", agent)
     launch_args, env, inject_env, mcp_settings_path = _build_provider_launch(
-        agent=agent,
+        agent=provider_name,
         agent_cfg=agent_cfg,
         instance_name=assigned_name,
         data_dir=data_dir,

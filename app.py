@@ -1803,6 +1803,20 @@ async def demote_rule_proposal(msg_id: int):
     return updated or {"ok": True}
 
 
+@app.post("/api/post")
+async def api_post_message(request: Request):
+    """Post a message to the chat room using session token auth (no agent registration needed)."""
+    body = await request.json()
+    sender = body.get("sender", "system").strip()
+    text = body.get("text", "").strip()
+    channel = body.get("channel", "general")
+    if not text:
+        return JSONResponse({"error": "text is required"}, status_code=400)
+    msg = store.add(sender, text, channel=channel)
+    await broadcast(msg)
+    return JSONResponse(msg)
+
+
 @app.post("/api/trigger-agent")
 async def trigger_agent_silent(request: Request):
     """Silently trigger an agent with a message (no chat message posted)."""
