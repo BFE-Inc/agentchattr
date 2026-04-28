@@ -4473,3 +4473,81 @@ footer {
     50% { box-shadow: 0 0 8px 2px var(--accent); }
 }
 .help-pulse { animation: helpPulse 1s ease 3; }
+
+/* ==========================================================================
+   Mobile responsive layer (added 2026-04-28 for j-199)
+   chattr is desktop-first — these breakpoints make it usable inside a narrow
+   iframe (e.g. MC's /chattr embed on phones via Tailscale). Only loosens
+   widths and softens spacing; no layout direction changes.
+   ========================================================================== */
+
+@media (max-width: 640px) {
+    /* Header button row often overflowed on mobile, cutting off Settings/Star
+       icons. Allow horizontal scroll instead of clipping. */
+    header .header-left,
+    header .header-right {
+        min-width: 0;
+    }
+    header {
+        gap: 4px;
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+
+    /* Channel tabs row — let it scroll horizontally if it overflows. */
+    #channel-tabs,
+    #channel-bar {
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+    #channel-tabs::-webkit-scrollbar,
+    #channel-bar::-webkit-scrollbar { display: none; }
+
+    /* Timeline tightening — smaller padding so the chat bubble has more room. */
+    main#timeline {
+        padding: 8px 6px;
+    }
+    .message {
+        padding: 2px 4px;
+        gap: 6px;
+    }
+
+    /* Chat bubble — relax the 200px min-width so narrow viewports don't get
+       a horizontal scrollbar, and force aggressive break for long unbroken
+       tokens (e.g. inline code like `gen_talking_head(image_base64="...")`)
+       so they wrap inside the bubble instead of pushing it off-screen. */
+    .chat-bubble {
+        min-width: 0;
+        max-width: 100%;
+        padding: 6px 10px;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+    .chat-bubble pre,
+    .chat-bubble code {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    /* Footer / composer — keep it sticky at the bottom and tighten padding. */
+    footer {
+        padding: 8px 10px;
+    }
+    #input-row {
+        gap: 6px;
+    }
+
+    /* Jobs / rules sidebars take significant horizontal space on desktop;
+       on mobile collapse them so the chat actually fills the viewport. The
+       toggle buttons in the header still open them as overlays, which is
+       handled by the JS — we just don't reserve room. */
+    aside#jobs-panel:not(.hidden),
+    aside#rules-panel:not(.hidden) {
+        position: fixed;
+        inset: 0;
+        z-index: 9000;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+}
